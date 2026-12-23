@@ -36,7 +36,7 @@
     "daisyui": "5.8.3",
     "dexie": "4.4.7",
     "dexie-react-hooks": "4.4.0",
-    "hono": "4.13.23",
+    "hono": "4.13.26",
     "immer": "11.2.14",
     "nanoid": "6.0.2",
     "react": "19.3.1",
