@@ -9,7 +9,7 @@ allowBuilds:
   lightningcss: true
   msw: true
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@1.6.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
   vite-plus: 1.11.1
 minimumReleaseAgeExclude:
   - "@mizchi/mutator-core@0.4.5"
