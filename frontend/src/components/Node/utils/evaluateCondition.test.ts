@@ -275,6 +275,42 @@ describe("evaluateRule", () => {
       expect(evaluateRule(rule, flags)).toBe(false);
     });
   });
+
+  describe("prototype property safety", () => {
+    it("treats Object.prototype keys as non-existent across operators", () => {
+      expect(
+        evaluateRule(
+          { type: "rule", id: "1", flagKey: "toString", operator: "exists", value: "" },
+          gameFlags,
+        ),
+      ).toBe(false);
+      expect(
+        evaluateRule(
+          { type: "rule", id: "1", flagKey: "toString", operator: "notExists", value: "" },
+          gameFlags,
+        ),
+      ).toBe(true);
+      expect(
+        evaluateRule(
+          { type: "rule", id: "1", flagKey: "toString", operator: "contains", value: "a" },
+          gameFlags,
+        ),
+      ).toBe(false);
+      expect(
+        evaluateRule(
+          {
+            type: "rule",
+            id: "1",
+            flagKey: "team",
+            operator: "equals",
+            value: "toString",
+            valueType: "flag",
+          },
+          { team: "" },
+        ),
+      ).toBe(true);
+    });
+  });
 });
 
 describe("evaluateConditionNode", () => {

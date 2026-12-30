@@ -155,11 +155,10 @@ export const SendMessageEntry = defineStep<SendMessageStep>({
       if (target.type === "channelName") {
         resolvedNames.push(value);
       } else {
-        const resolved = flags[value];
-        if (resolved === undefined) {
+        if (!Object.hasOwn(flags, value)) {
           return { status: "error", message: `フラグ「${value}」が設定されていません` };
         }
-        resolvedNames.push(resolved);
+        resolvedNames.push(flags[value]);
       }
     }
     if (resolvedNames.length === 0) {

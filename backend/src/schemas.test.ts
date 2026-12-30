@@ -177,6 +177,19 @@ describe("sendMessageSchema", () => {
     expect(result.files).toBe(file);
   });
 
+  test("rejects empty content with empty files array", () => {
+    expect(() => sendMessageSchema.parse({ channelId: "123", content: "", files: [] })).toThrow(
+      ZodError,
+    );
+  });
+
+  test("accepts empty content with non-empty files array", () => {
+    const file = new File(["data"], "test.png", { type: "image/png" });
+    const result = sendMessageSchema.parse({ channelId: "123", content: "", files: [file] });
+    expect(result.content).toBe("");
+    expect(result.files).toEqual([file]);
+  });
+
   test("accepts content without files", () => {
     const result = sendMessageSchema.parse({ channelId: "123", content: "Message" });
     expect(result.content).toBe("Message");

@@ -50,9 +50,14 @@ export const sendMessageSchema = z
     content: z.string().trim().default(""),
     files: z.union([z.instanceof(File), z.array(z.instanceof(File)).max(4)]).optional(),
   })
-  .refine((data) => data.content !== "" || data.files !== undefined, {
-    message: "content or files is required",
-  });
+  .refine(
+    (data) =>
+      data.content !== "" ||
+      (Array.isArray(data.files) ? data.files.length > 0 : data.files !== undefined),
+    {
+      message: "content or files is required",
+    },
+  );
 
 export type CreateRoleData = z.infer<typeof createRoleSchema>;
 export type DeleteRoleData = z.infer<typeof deleteRoleSchema>;
