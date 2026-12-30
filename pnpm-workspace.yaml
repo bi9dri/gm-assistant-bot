@@ -11,13 +11,6 @@ allowBuilds:
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
   vite-plus: 1.11.1
-minimumReleaseAgeExclude:
-  - "@mizchi/mutator-core@0.4.5"
-  - "@mizchi/mutator-jest@0.4.5"
-  - "@mizchi/mutator-playwright@0.4.5"
-  - "@mizchi/mutator-typecheck@0.4.5"
-  - "@mizchi/mutator-vitest@0.4.5"
-  - "@mizchi/mutator@0.4.5"
 overrides:
   vite@*: "catalog:"
 peerDependencyRules:
