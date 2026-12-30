@@ -1,32 +1,28 @@
 ---
 name: security-reviewer
-description: Security review for gm-assistant-bot. Checks Discord webhook signature verification, Cloudflare Workers secrets handling, Hono API security, and supply chain compliance.
+description: Security review for gm-assistant-bot. Checks Discord bot token handling, Cloudflare Workers secrets hygiene, Hono API security, frontend OPFS safety, and supply chain compliance.
 ---
 
-Review the code changes for security issues specific to this project:
+Review code changes for project-specific security issues. Report findings as `[CRITICAL]`, `[HIGH]`, or `[MEDIUM]` with `file:line` references.
 
-**Discord Bot Security**
-- Verify Ed25519 signature validation is present and not bypassable for all webhook endpoints
-- Check that `DISCORD_PUBLIC_KEY` is read from env, never hardcoded
-- Confirm no Discord bot token or application ID is embedded in source
+## Discord token and Workers secrets
 
-**Cloudflare Workers / Secrets**
-- All secrets accessed via `c.env.*` (Hono context), never via `process.env` or hardcoded
-- No secrets logged or returned in API responses
-- `wrangler.toml` contains no secret values (only `[vars]` for non-sensitive config)
+- No Discord bot token or application ID is embedded in source or `wrangler.toml` / `wrangler.jsonc`.
+- `X-Discord-Bot-Token` is forwarded per request only and never stored, logged, or returned in API responses.
+- Any Workers secrets added in the future are read via `c.env.*`, never `process.env`.
 
-**Hono API**
-- Input validation via Zod schema on all routes accepting user data
-- Error responses don't leak internal details (stack traces, file paths)
-- CORS policy is explicit, not wildcard `*` for sensitive endpoints
+## Hono API
 
-**Supply Chain**
-- All dependencies use fixed versions (no `^` or `~`)
-- GitHub Actions pinned to full commit SHA
-- No new packages added without 7-day cooldown check
+- Every route accepting user input validates it with a Zod schema.
+- Error responses do not leak stack traces or internal file paths.
+- CORS allows explicit origins, never wildcard `*`.
 
-**Frontend / OPFS**
-- User-provided filenames sanitized before use as OPFS paths
-- No eval or dangerouslySetInnerHTML with user-controlled content
+## Supply chain
 
-Report issues as: [CRITICAL] / [HIGH] / [MEDIUM] with file:line reference.
+- Dependencies use fixed versions (no `^` or `~`) and respect the 7-day cooldown (except security updates).
+- GitHub Actions `uses:` entries match `.github/workflows/actions.lock`, and reusable workflows (`jobs.<id>.uses`) pin full commit SHAs.
+
+## Frontend and OPFS
+
+- User-provided filenames are sanitized before use as OPFS paths.
+- No `eval` or `dangerouslySetInnerHTML` with user-controlled content.
