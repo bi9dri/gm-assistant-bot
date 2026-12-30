@@ -140,18 +140,18 @@ export const ScenarioEditor = ({ template }: { template: Template }) => {
   return (
     <MessageAttachmentTargetProvider value={{ templateId: template.id }}>
       <div className="flex h-full flex-col">
-        <div className="flex items-center gap-2 border-b border-base-300 bg-base-200 px-4 py-2">
+        <div className="flex flex-wrap items-center gap-2 border-b border-base-300 bg-base-200 px-4 py-2">
           <h2 className="font-semibold">{template.name}</h2>
           <span className="text-xs text-base-content/50">シナリオ編集</span>
           <SaveStateBadge saveState={saveState} />
         </div>
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(180px,0.6fr)_minmax(420px,1.8fr)_minmax(280px,1fr)] divide-x divide-base-300">
-          <div className="min-h-0 overflow-y-auto">
+        <div className="flex min-h-0 flex-1 flex-col divide-y divide-base-300 overflow-y-auto lg:grid lg:grid-cols-[minmax(180px,0.6fr)_minmax(420px,1.8fr)_minmax(280px,1fr)] lg:divide-x lg:divide-y-0 lg:overflow-hidden">
+          <div className="shrink-0 lg:min-h-0 lg:overflow-y-auto">
             <TableOfContents doc={doc} />
           </div>
-          <div className="flex min-h-0 flex-col">
+          <div className="flex min-h-80 shrink-0 flex-col lg:min-h-0">
             <Toolbar editor={editor} onInsertStep={createStep} />
-            <div className="min-h-0 flex-1 overflow-y-auto" {...fileDrop}>
+            <div className="min-h-0 flex-1 lg:overflow-y-auto" {...fileDrop}>
               <ScenarioChipsProvider value={CHIPS}>
                 <ScenarioDocument editor={editor} />
               </ScenarioChipsProvider>
@@ -160,7 +160,7 @@ export const ScenarioEditor = ({ template }: { template: Template }) => {
               </p>
             </div>
           </div>
-          <div className="min-h-0 overflow-y-auto">
+          <div className="shrink-0 lg:min-h-0 lg:overflow-y-auto">
             <SidePanel steps={steps} selectedId={selectedStepId} />
           </div>
         </div>
