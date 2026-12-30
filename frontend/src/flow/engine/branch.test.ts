@@ -50,6 +50,15 @@ describe("selectAutoArms (first)", () => {
     expect(selectAutoArms(step, { team: "green" })).toEqual(["default"]);
   });
 
+  test("デフォルト枝が条件枝より前にあっても条件にマッチする枝を優先する", () => {
+    const step = autoBranch(
+      [arm("default"), arm("a", { condition: rule("team", "red") })],
+      "first",
+    );
+    expect(selectAutoArms(step, { team: "red" })).toEqual(["a"]);
+    expect(selectAutoArms(step, { team: "green" })).toEqual(["default"]);
+  });
+
   test("デフォルト枝も無くマッチしなければ空", () => {
     const step = autoBranch([arm("a", { condition: rule("team", "red") })], "first");
     expect(selectAutoArms(step, { team: "green" })).toEqual([]);

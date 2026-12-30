@@ -338,6 +338,23 @@ describe("SendMessage.execute", () => {
     expect(result.status).toBe("error");
   });
 
+  test("Object.prototype のプロパティ名と同じ未設定 flagKey は error を返す", async () => {
+    const { ctx } = createFakeContext({ channels: [chan] });
+    const result = await run(
+      {
+        id: "s",
+        type: "SendMessage",
+        title: "",
+        ...base,
+        channelTargets: [{ type: "flagKey", value: "toString" }],
+        messages: [{ content: "hi", attachments: [] }],
+      },
+      ctx,
+    );
+    expect(result.status).toBe("error");
+    expect(result.message).toBe("フラグ「toString」が設定されていません");
+  });
+
   test("空メッセージは error", async () => {
     const { ctx } = createFakeContext({ channels: [chan] });
     const result = await run(

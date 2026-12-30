@@ -12,9 +12,10 @@ export const selectAutoArms = (step: BranchStep, flags: Record<string, string>):
     return defaultArm ? [defaultArm.id] : [];
   }
 
-  for (const arm of step.branches) {
-    if (arm.condition === undefined) return [arm.id];
-    if (evaluateConditionNode(arm.condition, flags)) return [arm.id];
-  }
-  return [];
+  const matched = step.branches.find(
+    (arm) => arm.condition !== undefined && evaluateConditionNode(arm.condition, flags),
+  );
+  if (matched) return [matched.id];
+  const defaultArm = step.branches.find((arm) => arm.condition === undefined);
+  return defaultArm ? [defaultArm.id] : [];
 };

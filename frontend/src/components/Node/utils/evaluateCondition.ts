@@ -24,10 +24,15 @@ export type Branch = {
 export type GameFlags = Record<string, string>;
 
 export function evaluateRule(rule: RuleNode, gameFlags: GameFlags): boolean {
-  const flagValue = gameFlags[rule.flagKey];
-  const flagExists = rule.flagKey in gameFlags;
+  const flagExists = Object.hasOwn(gameFlags, rule.flagKey);
+  const flagValue = flagExists ? gameFlags[rule.flagKey] : undefined;
 
-  const compareValue = rule.valueType === "flag" ? (gameFlags[rule.value] ?? "") : rule.value;
+  const compareValue =
+    rule.valueType === "flag"
+      ? Object.hasOwn(gameFlags, rule.value)
+        ? gameFlags[rule.value]
+        : ""
+      : rule.value;
 
   switch (rule.operator) {
     case "equals":
@@ -35,7 +40,7 @@ export function evaluateRule(rule: RuleNode, gameFlags: GameFlags): boolean {
     case "notEquals":
       return !flagExists || flagValue !== compareValue;
     case "contains":
-      return flagExists && flagValue.includes(compareValue);
+      return flagExists && flagValue !== undefined && flagValue.includes(compareValue);
     case "exists":
       return flagExists;
     case "notExists":
