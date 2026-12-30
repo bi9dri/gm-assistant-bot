@@ -1,8 +1,15 @@
 import { ConditionTreeEditor, createDefaultRule } from "../components/ConditionTreeEditor";
-import { selectAutoArms } from "../engine/branch";
+import {
+  selectAutoArms,
+  stashBranchConditions,
+  switchBranchMode,
+  type StashedBranchConditions,
+} from "../engine/branch";
 import { generateId } from "../ids";
 import { BranchStepSchema, type BranchArm, type BranchStep } from "../schema";
 import { defineStep, type DetailPanelProps } from "./types";
+
+const stashedConditionsByStep = new Map<string, StashedBranchConditions>();
 
 const createArm = (label: string): BranchArm => ({
   id: generateId(),
@@ -37,19 +44,17 @@ const BranchDetailPanel = ({ step, onChange }: DetailPanelProps<BranchStep>) => 
     onChange({ branches: step.branches.filter((_, i) => i !== index) });
 
   const setMode = (mode: BranchStep["mode"]) => {
+    if (mode === step.mode) return;
     if (mode === "select") {
-      onChange({
-        mode,
-        branches: step.branches.map((arm) => ({ ...arm, condition: undefined })),
-      });
-      return;
+      stashedConditionsByStep.set(step.id, stashBranchConditions(step.branches));
     }
-    const lastIndex = step.branches.length - 1;
+    const stashed = mode === "auto" ? stashedConditionsByStep.get(step.id) : undefined;
+    if (mode === "auto") {
+      stashedConditionsByStep.delete(step.id);
+    }
     onChange({
       mode,
-      branches: step.branches.map((arm, i) =>
-        i === lastIndex ? arm : { ...arm, condition: arm.condition ?? createDefaultRule() },
-      ),
+      branches: switchBranchMode(step.branches, mode, stashed, createDefaultRule),
     });
   };
 
